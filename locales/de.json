@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} löst die Konflikte",
   "merge.conflictTitle": "Ein Merge in {base} hätte Konflikte in {files}. Klicken, damit {agent} {base} in diese Aufgabe mergt und sie löst.",
   "merge.resolveSay": "Merge {base} in diesen Branch und löse die Konflikte in {files}. Führe danach die Tests aus und committe das Ergebnis.",
+  "merge.drafting": "Der Agent entwirft die Nachricht. Du kannst auch selbst eine eingeben.",
+  "merge.draftFailed": "Der Agent konnte keine Nachricht erstellen. Prüfe oder ändere den vorgeschlagenen Text.",
   "merge.button": "Committen und mergen",
   "merge.prButton": "Pushen und PR erstellen",
   "merge.hint": "Committet die Änderungen, mergt diese Aufgabe in {base} (oder einen anderen Branch) und pusht",

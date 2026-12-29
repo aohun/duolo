@@ -271,6 +271,35 @@ fn parse_diff(out: &str) -> FileDiff {
     diff
 }
 
+/// What committing all changes would add to HEAD, including new files. Put the stat before the patch so a large
+/// first file cannot hide the rest. Stop reading at the prompt budget even for generated files.
+pub fn commit_preview(worktree: &Path, limit: usize) -> Result<String> {
+    use std::io::Read;
+    use std::process::Stdio;
+
+    let tree = snapshot_tree(worktree)?;
+    let mut cmd = super::git_command();
+    cmd.arg("-C")
+        .arg(worktree)
+        .args(PLAIN)
+        .args(["diff", "--no-ext-diff", "--no-textconv", "--no-color", "--stat=100,70,40", "-U1", "HEAD", &tree, "--"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    let (mut child, tree) = duolo_core::process::spawn_tree(&mut cmd)?;
+    let mut bytes = Vec::new();
+    let read = child.stdout.take().unwrap().take(limit as u64 + 1).read_to_end(&mut bytes);
+    let truncated = bytes.len() > limit;
+    if truncated || read.is_err() {
+        tree.kill(None, std::time::Duration::from_secs(1));
+    }
+    let status = child.wait()?;
+    read?;
+    anyhow::ensure!(truncated || status.success(), "git diff failed with {status}");
+    bytes.truncate(limit);
+    Ok(duolo_core::text::decode_local(&bytes))
+}
+
 /// 任务相对 `base` 的完整 diff（`git diff` 的格式），给命令行用。
 pub fn diff_text(worktree: &Path, base: &str) -> Result<String> {
     let changes = changed_files(worktree, base)?;
@@ -306,6 +335,26 @@ mod tests {
 
     fn find<'a>(changes: &'a Changes, path: &str) -> &'a FileChange {
         changes.files.iter().find(|f| f.path == path).unwrap_or_else(|| panic!("{path} not in {:?}", changes.files))
+    }
+
+    #[test]
+    fn commit_preview_only_includes_pending_changes_and_leaves_the_index_alone() {
+        let (_dir, _, wt, _) = repo_with_worktree();
+        std::fs::write(wt.join("done.txt"), "already shipped\n").unwrap();
+        commit_all(&wt, "Ship it").unwrap();
+        assert!(commit_preview(&wt, 1024).unwrap().is_empty());
+        std::fs::write(wt.join("a.txt"), "staged\n").unwrap();
+        git(&wt, &["add", "a.txt"]).unwrap();
+        std::fs::remove_file(wt.join("gone.txt")).unwrap();
+        std::fs::write(wt.join("new.txt"), "new file\n").unwrap();
+        std::fs::write(wt.join("private.log"), "ignored\n").unwrap();
+        let status = || git(&wt, &["status", "--porcelain"]).unwrap();
+        let before = status();
+        let preview = commit_preview(&wt, 4096).unwrap();
+        assert!(preview.contains("+staged") && preview.contains("-bye") && preview.contains("+new file"), "{preview}");
+        assert!(!preview.contains("done.txt") && !preview.contains("private.log"));
+        assert_eq!(status(), before);
+        assert_eq!(commit_preview(&wt, 40).unwrap(), &preview[..40]);
     }
 
     #[test]

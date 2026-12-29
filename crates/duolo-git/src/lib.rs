@@ -14,8 +14,8 @@ mod hosting;
 mod merge;
 
 pub use changes::{
-    changed_files, diff_text, file_diff, parse_patch, ChangeKind, Changes, DiffLine, FileChange, FileDiff, Hunk,
-    LineKind,
+    changed_files, commit_preview, diff_text, file_diff, parse_patch, ChangeKind, Changes, DiffLine, FileChange,
+    FileDiff, Hunk, LineKind,
 };
 pub use hosting::{
     account_repos, create_pull_request, diagnose, github_repo, hosting, identify, locate, merge_unpushed, pr_target,

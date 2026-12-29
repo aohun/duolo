@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, GitBranch } from "lucide-react";
-import { errorMessage, useT } from "../i18n";
+import { errorMessage, useI18n, useT } from "../i18n";
 import { api, type PrTarget, type PullRequest, type Task } from "../lib/api";
 import { useModalFocus } from "../lib/modal";
 import { composing } from "../lib/platform";
@@ -34,13 +34,13 @@ export function Dialog({ title, onDone, children }: { title: string; onDone(): v
 }
 
 /** A commit message is required for outstanding changes. */
-function CommitField({ value, onChange }: { value: string; onChange(v: string): void }) {
+function CommitField({ value, onChange, note }: { value: string; onChange(v: string): void; note?: string }) {
   const t = useT();
   return (
     <label className="changes-field">
       <span className="handoff-label">{t("changes.commitMessage")}</span>
       <input className="text-input" value={value} onChange={(e) => onChange(e.target.value)} />
-      <span className="meta">{t("changes.commitNote")}</span>
+      <span className="meta" aria-live="polite">{note ?? t("changes.commitNote")}</span>
     </label>
   );
 }
@@ -80,8 +80,27 @@ export function MergeDialog({
   onDone(): void;
   onCloseTask(): void;
 }) {
-  const t = useT();
-  const [message, setMessage] = useState(() => defaultMessage(task));
+  const { t, locale } = useI18n();
+  // An edit (including clearing the field) always wins over a late reply.
+  const [edited, setEdited] = useState<string | null>(null);
+  const [draft, setDraft] = useState<string | null>();
+  const ask = uncommitted && edited === null;
+  useEffect(() => {
+    if (!ask) return;
+    let alive = true;
+    setDraft(undefined);
+    // Strict Mode mounts twice. Start only if the effect is still active after mounting.
+    queueMicrotask(async () => {
+      if (!alive) return;
+      const subject = await api.draftCommitMessage(task.id, locale).catch(() => null);
+      if (alive) setDraft(subject || null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [task.id, locale, ask]);
+  const message = edited ?? (draft === undefined ? "" : draft ?? defaultMessage(task));
+  const note = ask && !draft ? t(draft === undefined ? "merge.drafting" : "merge.draftFailed") : undefined;
   /** A branch the user picked; until then the task's base, as it is now (another window may change it). */
   const [picked, setPicked] = useState<string | null>(null);
   const target = picked ?? task.base;
@@ -255,7 +274,7 @@ export function MergeDialog({
           )}
         </span>
       </div>
-      {uncommitted && <CommitField value={message} onChange={setMessage} />}
+      {uncommitted && <CommitField value={message} onChange={setEdited} note={note} />}
       {canPush && (
         <label className="merge-push">
           <input type="checkbox" checked={push} onChange={(e) => setPush(e.target.checked)} />
@@ -269,7 +288,11 @@ export function MergeDialog({
         <button className="btn" onClick={onDone}>
           {t("common.cancel")}
         </button>
-        <button className="btn primary" disabled={running || !target || remote == null} onClick={() => void run(false, target)}>
+        <button
+          className="btn primary"
+          disabled={running || !target || remote == null || (uncommitted && !message.trim())}
+          onClick={() => void run(false, target)}
+        >
           {running ? t("common.pleaseWait") : t("merge.button")}
         </button>
       </div>

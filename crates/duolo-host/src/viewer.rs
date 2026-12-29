@@ -140,6 +140,7 @@ pub const ALLOWED: &[&str] = &[
     "send_comments",
     "merge_task",
     "push_merge",
+    "draft_commit_message",
     "merge_check",
     "task_pull_requests",
     "hosting_check",

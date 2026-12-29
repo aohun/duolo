@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} sedang menyelesaikan konflik",
   "merge.conflictTitle": "Merge ke {base} akan konflik di {files}. Klik agar {agent} me-merge {base} ke tugas ini dan menyelesaikannya.",
   "merge.resolveSay": "Merge {base} ke branch ini dan selesaikan konflik di {files}. Lalu jalankan tes dan commit hasilnya.",
+  "merge.drafting": "Agen sedang menyusun pesan. Anda juga bisa langsung mengetik.",
+  "merge.draftFailed": "Agen tidak dapat menyusun pesan. Periksa atau ubah teks yang disarankan.",
   "merge.button": "Commit dan merge",
   "merge.prButton": "Push dan buat PR",
   "merge.hint": "Commit perubahan, merge tugas ini ke {base} (atau branch lain), lalu push",

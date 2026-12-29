@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} sta risolvendo i conflitti",
   "merge.conflictTitle": "Il merge in {base} andrebbe in conflitto in {files}. Fai clic perché {agent} unisca {base} in questa attività e li risolva.",
   "merge.resolveSay": "Unisci {base} in questo branch e risolvi i conflitti in {files}. Poi esegui i test e fai il commit del risultato.",
+  "merge.drafting": "L’agente sta scrivendo il messaggio. Puoi anche scriverlo tu.",
+  "merge.draftFailed": "L’agente non è riuscito a scrivere il messaggio. Controlla o modifica il testo proposto.",
   "merge.button": "Commit e merge",
   "merge.prButton": "Push e apri PR",
   "merge.hint": "Fa il commit delle modifiche, unisce questa attività in {base} (o in un altro branch) e fa il push",

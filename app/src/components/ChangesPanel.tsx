@@ -253,6 +253,7 @@ export function ChangesPanel({
       </div>
       {dialog === "merge" && (
         <MergeDialog
+          key={task.id}
           task={task}
           uncommitted={changes?.uncommitted ?? false}
           onDone={() => {

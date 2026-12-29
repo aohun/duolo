@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} çakışmaları çözüyor",
   "merge.conflictTitle": "{base} dalına birleştirmek {files} içinde çakışma yaratır. {agent} ajanının {base} dalını bu göreve birleştirip çakışmaları çözmesi için tıklayın.",
   "merge.resolveSay": "{base} dalını bu dala birleştir ve {files} içindeki çakışmaları çöz. Sonra testleri çalıştır ve sonucu commit et.",
+  "merge.drafting": "Ajan mesajı hazırlıyor. İsterseniz kendiniz de yazabilirsiniz.",
+  "merge.draftFailed": "Ajan mesajı hazırlayamadı. Önerilen metni kontrol edin veya düzenleyin.",
   "merge.button": "Commit et ve birleştir",
   "merge.prButton": "Gönder ve PR aç",
   "merge.hint": "Değişiklikleri commit eder, bu görevi {base} dalına (veya başka bir dala) birleştirir ve gönderir",

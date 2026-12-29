@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} está resolviendo los conflictos",
   "merge.conflictTitle": "Fusionar en {base} daría conflictos en {files}. Haz clic para que {agent} fusione {base} en esta tarea y los resuelva.",
   "merge.resolveSay": "Fusiona {base} en esta rama y resuelve los conflictos en {files}. Luego ejecuta las pruebas y confirma el resultado.",
+  "merge.drafting": "El agente está redactando el mensaje. Puedes escribir el tuyo ahora.",
+  "merge.draftFailed": "El agente no pudo redactar el mensaje. Revisa o edita el texto sugerido.",
   "merge.button": "Confirmar y fusionar",
   "merge.prButton": "Subir y crear PR",
   "merge.hint": "Confirma los cambios, fusiona esta tarea en {base} (u otra rama) y sube los cambios",

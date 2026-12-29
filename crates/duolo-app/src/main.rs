@@ -583,6 +583,7 @@ fn main() {
             commands::send_comments,
             commands::plugin_call,
             commands::merge_task,
+            commands::draft_commit_message,
             commands::merge_check,
             commands::push_merge,
             commands::send_dictated,

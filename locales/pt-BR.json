@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} está resolvendo os conflitos",
   "merge.conflictTitle": "Mesclar em {base} daria conflito em {files}. Clique para que {agent} mescle {base} nesta tarefa e resolva os conflitos.",
   "merge.resolveSay": "Mescle {base} nesta branch e resolva os conflitos em {files}. Depois rode os testes e faça commit do resultado.",
+  "merge.drafting": "O agente está redigindo a mensagem. Você também pode digitar a sua.",
+  "merge.draftFailed": "O agente não conseguiu redigir a mensagem. Confira ou edite o texto sugerido.",
   "merge.button": "Fazer commit e mesclar",
   "merge.prButton": "Enviar e abrir PR",
   "merge.hint": "Faz commit das mudanças, mescla esta tarefa em {base} (ou outra branch) e envia",

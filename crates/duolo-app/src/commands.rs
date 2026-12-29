@@ -1397,6 +1397,11 @@ pub async fn push_merge(app: AppHandle, task: u64, into: Option<String>) -> Res<
 }
 
 #[tauri::command]
+pub async fn draft_commit_message(app: AppHandle, task: u64, locale: String) -> Res<Option<String>> {
+    blocking(app, move |state| host::draft_commit_message(&state.host, task, locale)).await
+}
+
+#[tauri::command]
 pub async fn merge_check(app: AppHandle, task: u64) -> Res<view::MergeCheckView> {
     blocking(app, move |state| host::merge_check(&state.host, task)).await
 }

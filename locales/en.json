@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} is resolving the conflicts",
   "merge.conflictTitle": "Merging into {base} would conflict in {files}. Click to have {agent} merge {base} into this task and resolve them.",
   "merge.resolveSay": "Merge {base} into this branch and resolve the conflicts in {files}. Then run the tests and commit the result.",
+  "merge.drafting": "The agent is drafting the message. You can type your own now.",
+  "merge.draftFailed": "The agent couldn't draft a message. Check the suggested text or write your own.",
   "merge.button": "Commit and merge",
   "merge.prButton": "Push and open PR",
   "merge.hint": "Commit the changes, merge this task into {base} (or another branch) and push",

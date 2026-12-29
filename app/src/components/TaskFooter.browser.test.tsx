@@ -1,10 +1,12 @@
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, expect, it, vi } from "vitest";
 
 import "../styles.css";
+import { I18nProvider, loadInitialLocale } from "../i18n";
 import type { Agent, MergeCheck, Task } from "../lib/api";
+import { remoteTask, resetHosts } from "../lib/hosts";
 import { forgetDrafts, TaskContext } from "./TaskContext";
 import { TaskFooter } from "./TaskFooter";
 import { MergeDialog, PrDialog } from "./PublishDialogs";
@@ -28,6 +30,7 @@ afterEach(() => {
   forgetDrafts();
   act(() => root.unmount());
   document.body.innerHTML = "";
+  resetHosts();
   clearMocks();
 });
 
@@ -120,7 +123,7 @@ it("offers a pull request and merging side by side", async () => {
   await render({ base: "main", ahead: true, uncommitted: false, conflicts: [] });
   const buttons = () => [...merge()!.querySelectorAll<HTMLButtonElement>(".btn")];
   expect(buttons().map((b) => b.textContent)).toEqual(["Push and open PR", "Commit and merge"]);
-  act(() => buttons()[1].click());
+  await act(async () => buttons()[1].click());
   expect(document.querySelector(".dialog h2")?.textContent).toBe("Commit and merge");
   // The footer is a size container: inside it, the scrim would be laid out in the footer's box instead of the window.
   const scrim = document.querySelector<HTMLElement>(".scrim")!;
@@ -202,7 +205,7 @@ it("checks a task whose agent is already working when it opens", async () => {
 });
 
 /** Renders the merge confirmation for `shown` with `answer` handling the backend calls. */
-async function renderDialog(shown: Task, answer: (cmd: string, args: Record<string, unknown>) => unknown) {
+async function renderDialog(shown: Task, answer: (cmd: string, args: Record<string, unknown>) => unknown, uncommitted = false) {
   const calls: { cmd: string; args: Record<string, unknown> }[] = [];
   mockIPC((cmd, args) => {
     calls.push({ cmd, args: args as Record<string, unknown> });
@@ -215,15 +218,94 @@ async function renderDialog(shown: Task, answer: (cmd: string, args: Record<stri
   }, { shouldMockEvents: true });
   root = createRoot(document.body.appendChild(document.createElement("div")));
   const draw = (t: Task) =>
-    act(async () => root.render(<MergeDialog task={t} uncommitted={false} onDone={vi.fn()} onCloseTask={vi.fn()} />));
+    act(async () => root.render(
+      <StrictMode>
+        <MergeDialog task={t} uncommitted={uncommitted} onDone={vi.fn()} onCloseTask={vi.fn()} />
+      </StrictMode>,
+    ));
   await draw(shown);
   return { calls, draw };
 }
+
+it("drafts once in the UI language and commits the displayed subject only after confirmation", async () => {
+  let reply!: (subject: string) => void;
+  const { calls } = await renderDialog(task, (cmd) => {
+    if (cmd === "draft_commit_message") return new Promise((resolve) => (reply = resolve));
+    if (cmd === "merge_task") return { base: "main", worktree: null };
+    return null;
+  }, true);
+  const input = document.querySelector<HTMLInputElement>(".dialog input.text-input")!;
+  const confirm = document.querySelector<HTMLButtonElement>(".dialog .btn.primary")!;
+  expect(calls.filter((call) => call.cmd === "draft_commit_message").map((call) => call.args)).toEqual([{ task: 7, locale: "en" }]);
+  expect(input.value).toBe("");
+  expect(confirm.disabled).toBe(true);
+  await act(async () => reply("fix: accept valid login tokens"));
+  expect(input.value).toBe("fix: accept valid login tokens");
+  expect(confirm.disabled).toBe(false);
+  expect(calls.some((call) => call.cmd === "merge_task")).toBe(false);
+  await act(async () => confirm.click());
+  expect(calls.find((call) => call.cmd === "merge_task")?.args.message).toBe(input.value);
+});
+
+it("uses the configured UI language for a multibyte subject even on a remote task", async () => {
+  const subject = "fix: 允许英文客户名称包含空格";
+  const draft = vi.fn();
+  mockIPC((cmd, args) => {
+    if (cmd === "get_language") return "zh-CN";
+    if (cmd === "system_languages") return ["en"];
+    if (cmd !== "host_call") return null;
+    const call = args as { method: string; args: unknown };
+    if (call.method === "task_branches") return ["main"];
+    if (call.method === "draft_commit_message") {
+      draft(call.args);
+      return subject;
+    }
+    return null;
+  }, { shouldMockEvents: true });
+  root = createRoot(document.body.appendChild(document.createElement("div")));
+  await loadInitialLocale();
+  const host = "wsl:Ubuntu";
+  await act(async () => root.render(
+    <I18nProvider>
+      <MergeDialog task={{ ...task, host, id: remoteTask(host, task.id) }} uncommitted onDone={vi.fn()} onCloseTask={vi.fn()} />
+    </I18nProvider>,
+  ));
+  expect(draft).toHaveBeenCalledWith({ task: task.id, locale: "zh-CN" });
+  expect(document.querySelector<HTMLInputElement>(".dialog input.text-input")!.value).toBe(subject);
+});
+
+it("lets the user type during generation and never overwrites an edit", async () => {
+  let reply!: (subject: string) => void;
+  await renderDialog(task, (cmd) => cmd === "draft_commit_message" ? new Promise((resolve) => (reply = resolve)) : null, true);
+  const input = document.querySelector<HTMLInputElement>(".dialog input.text-input")!;
+  const confirm = document.querySelector<HTMLButtonElement>(".dialog .btn.primary")!;
+  const type = (text: string) => act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  type("fix: refresh expired tokens");
+  expect(confirm.disabled).toBe(false);
+  await act(async () => reply("fix: change login"));
+  expect(input.value).toBe("fix: refresh expired tokens");
+  type("   ");
+  expect(confirm.disabled).toBe(true);
+});
+
+it("keeps an editable fallback when the host cannot draft a subject", async () => {
+  await renderDialog(task, (cmd) => {
+    if (cmd === "draft_commit_message") throw new Error("unknown method");
+    return null;
+  }, true);
+  expect(document.querySelector<HTMLInputElement>(".dialog input.text-input")!.value).toBe(task.title);
+  expect(document.querySelector(".dialog")!.textContent).toContain("couldn't draft");
+  expect(document.querySelector<HTMLButtonElement>(".dialog .btn.primary")!.disabled).toBe(false);
+});
 
 it("merges into the base as it is now, and lets the backend check it is still the one confirmed", async () => {
   const { calls, draw } = await renderDialog(task, (cmd, args) =>
     cmd === "merge_task" ? { base: args.base, commit: "abc", fastForward: true, worktree: null, pushed: "origin" } : null,
   );
+  expect(calls.some((call) => call.cmd === "draft_commit_message")).toBe(false);
   // Another window changed the task's base: the dialog follows it rather than merging into the old one.
   await draw({ ...task, base: "dev" });
   const dialog = document.querySelector<HTMLElement>(".dialog")!;
