@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} 正在解決衝突",
   "merge.conflictTitle": "合併到 {base} 會在 {files} 發生衝突。點一下讓 {agent} 把 {base} 合併進這個任務並解決衝突。",
   "merge.resolveSay": "把 {base} 合併進這個分支，解決 {files} 裡的衝突，然後跑一遍測試並提交。",
+  "merge.drafting": "Agent 正在產生提交訊息，你也可以直接輸入。",
+  "merge.draftFailed": "Agent 無法產生提交訊息，請確認或修改預填內容。",
   "merge.button": "提交並合併",
   "merge.prButton": "推送並建立 PR",
   "merge.hint": "提交變更，把這個任務合併進 {base}（或其他分支）並推送",

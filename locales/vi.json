@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} đang giải quyết xung đột",
   "merge.conflictTitle": "Gộp vào {base} sẽ xung đột ở {files}. Nhấn để {agent} gộp {base} vào tác vụ này và giải quyết xung đột.",
   "merge.resolveSay": "Hãy gộp {base} vào nhánh này và giải quyết xung đột trong {files}. Sau đó chạy kiểm thử và commit kết quả.",
+  "merge.drafting": "Tác nhân đang soạn thông điệp. Bạn cũng có thể tự nhập ngay.",
+  "merge.draftFailed": "Tác nhân không thể soạn thông điệp. Hãy kiểm tra hoặc chỉnh sửa văn bản gợi ý.",
   "merge.button": "Commit và gộp",
   "merge.prButton": "Đẩy và tạo PR",
   "merge.hint": "Commit thay đổi, gộp tác vụ này vào {base} (hoặc nhánh khác) rồi đẩy lên",

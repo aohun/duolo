@@ -1084,6 +1084,12 @@ host_commands! {
         ops::push_merge(&host.engine, TaskId(task), into.as_deref())
     }
 
+    /// A proposed subject for the uncommitted changes, if the task's agent can draft one.
+    fn draft_commit_message(host, task: u64, locale: String) -> Option<String> {
+        launches();
+        ops::draft_commit_message(&host.engine, TaskId(task), &locale)
+    }
+
     /// What merging the task into its base would do now: anything to merge, and the files that would conflict.
     fn merge_check(host, task: u64) -> view::MergeCheckView {
         let (base, check) = ops::merge_check(&host.engine, TaskId(task))?;

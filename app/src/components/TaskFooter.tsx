@@ -374,7 +374,7 @@ function MergeButton({ task, agent, onCloseTask, onError }: { task: Task; agent:
   };
   const dialogs = (
     <>
-      {dialog === "merge" && <MergeDialog task={task} uncommitted={uncommitted} onDone={done} onCloseTask={onCloseTask} />}
+      {dialog === "merge" && <MergeDialog key={task.id} task={task} uncommitted={uncommitted} onDone={done} onCloseTask={onCloseTask} />}
       {dialog === "pr" && <PrDialog task={task} uncommitted={uncommitted} onDone={done} />}
     </>
   );

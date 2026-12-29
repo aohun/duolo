@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent}이(가) 충돌을 해결하는 중",
   "merge.conflictTitle": "{base}에 병합하면 {files}에서 충돌이 납니다. 클릭하면 {agent}이(가) {base}를 이 작업에 병합하고 충돌을 해결합니다.",
   "merge.resolveSay": "{base}를 이 브랜치에 병합하고 {files}의 충돌을 해결하세요. 그다음 테스트를 실행하고 결과를 커밋하세요.",
+  "merge.drafting": "에이전트가 커밋 메시지를 작성 중입니다. 직접 입력해도 됩니다.",
+  "merge.draftFailed": "에이전트가 메시지를 작성하지 못했습니다. 미리 입력된 내용을 확인하거나 수정하세요.",
   "merge.button": "커밋하고 병합",
   "merge.prButton": "푸시하고 PR 만들기",
   "merge.hint": "변경 사항을 커밋하고 이 작업을 {base}(또는 다른 브랜치)에 병합한 뒤 푸시합니다",

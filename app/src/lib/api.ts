@@ -2084,6 +2084,7 @@ export const api = {
     invoke<Merged>("merge_task", { task, message, mergeCommit, base, into: into ?? null, push }),
   /** Pushes a merge whose push failed (the task's branch, then `into`, the base by default); returns the remote. */
   pushMerge: (task: number, into?: string) => invoke<string>("push_merge", { task, into: into ?? null }),
+  draftCommitMessage: (task: number, locale: string) => invoke<string | null>("draft_commit_message", { task, locale }),
   /** What merging into the base would do now: local git only, a moment. */
   mergeCheck: (task: number) => invoke<MergeCheck>("merge_check", { task }),
   /** Remote branches, code host and proposed review template. */

@@ -1659,6 +1659,8 @@
   "merge.resolving": "{agent} が競合を解決しています",
   "merge.conflictTitle": "{base} にマージすると {files} で競合します。クリックすると {agent} が {base} をこのタスクにマージして競合を解決します。",
   "merge.resolveSay": "{base} をこのブランチにマージし、{files} の競合を解決してください。そのあとテストを実行してコミットしてください。",
+  "merge.drafting": "エージェントがコミットメッセージを生成しています。自分で入力することもできます。",
+  "merge.draftFailed": "メッセージを生成できませんでした。入力済みの内容を確認または編集してください。",
   "merge.button": "コミットしてマージ",
   "merge.prButton": "プッシュして PR を作成",
   "merge.hint": "変更をコミットし、このタスクを {base}（または別のブランチ）にマージしてプッシュします",
